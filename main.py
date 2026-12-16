@@ -1,4 +1,3 @@
-
 import base64
 import os
 import re
@@ -20,7 +19,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 MAX_ATTACHMENTS = 5
 MAX_BASE64_CHARS = 21_000_000  # ~15 MB binary payload guard
 
@@ -170,7 +169,8 @@ async def chat_endpoint(payload: ChatRequest) -> ChatResponse:
                 temperature=0.4,
             ),
         )
-    except Exception:
+    except Exception as exc:
+        print(f"Gemini generate_content failed: {type(exc).__name__}: {exc}", flush=True)
         raise HTTPException(
             status_code=502,
             detail="Squid AI is temporarily unavailable. Please try again.",
